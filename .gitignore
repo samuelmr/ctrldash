@@ -1,0 +1,6 @@
+node_modules/
+data/
+.env
+# Real location dumps for local development (private home data). Only the demo is shared.
+fixtures/*
+!fixtures/demo/

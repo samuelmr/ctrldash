@@ -1,0 +1,16 @@
+{
+  "appName": "__APP_NAME__",
+  "displayName": "Ctrl- (__HOST__)",
+  "description": "Ctrl- control dashboards for wall tablets and phones",
+  "appType": "API_ONLY",
+  "principalType": "LOCATION",
+  "classifications": ["CONNECTED_SERVICE"],
+  "singleInstance": false,
+  "iconImage": { "url": "__URL__/i/ctrl-icon.png" },
+  "apiOnly": { "targetUrl": "__URL__/smartthings/events" },
+  "oauth": {
+    "clientName": "Ctrl-",
+    "scope": ["r:locations:*", "x:locations:*", "r:devices:*", "x:devices:*", "r:scenes:*", "x:scenes:*"],
+    "redirectUris": ["__URL__/auth/smartthings/callback"]
+  }
+}

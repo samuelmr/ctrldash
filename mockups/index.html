@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ctrl- mock-ups</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="assets/ctrldash.css">
+</head>
+<body>
+  <main class="doc">
+    <h1>Ctrl- UI mock-ups</h1>
+    <p class="lede">Clickable mock-ups for a SmartThings control dashboard. No backend yet: device states are simulated in the browser, and dashboard edits are saved in this browser's local storage.</p>
+
+    <div class="cards">
+      <a class="card" href="dashboard.html#/home"><span class="ms">home</span><b>Home dashboard</b><span>8-column overview with device tiles and links to three other dashboards.</span></a>
+      <a class="card" href="dashboard.html#/living"><span class="ms">weekend</span><b>Living room</b><span>"Fit to screen" layout for a wall tablet, with one tile for each remote-control button component.</span></a>
+      <a class="card" href="tiles.html"><span class="ms">view_module</span><b>Tile gallery</b><span>Every capability state, tile size and badge. Use it to review the icon set.</span></a>
+    </div>
+
+    <h2>Things to try</h2>
+    <ul>
+      <li><b>Tap</b> a light, plug, lock or blind to toggle it. The spinner stands in for the round-trip to SmartThings. Unlocking asks for confirmation.</li>
+      <li><b>Long-press or right-click</b> any tile to open device details with full controls: level, colour, colour temperature, setpoint, mode and shade.</li>
+      <li><b>Edit</b>: drag tiles to move them (same-size tiles swap), drag the corner to resize, tap a tile to configure it, or tap an empty cell to add a tile there. Arrow keys move the focused tile; Shift+arrows resize it.</li>
+      <li>In the tile settings, choose the <b>main value</b> and up to three <b>extra values</b> from the device's capabilities, and pick a component for multi-component devices.</li>
+      <li><b>Link tiles</b> open another dashboard and show its live summary. Try <i>Demo: toggle water leak</i> in the dashboard menu, then look at the Kitchen link.</li>
+      <li>Resize the window to phone width: tiles flow into fewer columns automatically.</li>
+    </ul>
+  </main>
+</body>
+</html>

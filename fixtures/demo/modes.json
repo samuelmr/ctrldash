@@ -1,0 +1,17 @@
+[
+ {
+  "id": "demo-mode-home",
+  "label": "Home",
+  "name": "Home"
+ },
+ {
+  "id": "demo-mode-away",
+  "label": "Away",
+  "name": "Away"
+ },
+ {
+  "id": "demo-mode-night",
+  "label": "Night",
+  "name": "Night"
+ }
+]

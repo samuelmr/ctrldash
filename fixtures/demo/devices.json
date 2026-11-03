@@ -1,0 +1,1250 @@
+[
+ {
+  "deviceId": "demo-living-room-lights",
+  "name": "Fibaro Dimmer 2",
+  "label": "Living room lights",
+  "manufacturerName": "Fibaro",
+  "deviceModel": "Dimmer 2",
+  "locationId": "demo-home",
+  "roomId": "demo-room-1",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "Light",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "switch",
+      "version": 1,
+      "status": {
+       "switch": {
+        "value": "on",
+        "timestamp": "2026-11-03T20:51:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "switchLevel",
+      "version": 1,
+      "status": {
+       "level": {
+        "value": 60,
+        "timestamp": "2026-11-03T20:51:54.761Z",
+        "unit": "%"
+       }
+      }
+     },
+     {
+      "id": "powerMeter",
+      "version": 1,
+      "status": {
+       "power": {
+        "value": 23,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "W"
+       }
+      }
+     },
+     {
+      "id": "energyMeter",
+      "version": 1,
+      "status": {
+       "energy": {
+        "value": 1.9,
+        "timestamp": "2026-11-03T21:03:54.761Z",
+        "unit": "kWh"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-kitchen-leds",
+  "name": "Fibaro RGBW 2",
+  "label": "Kitchen LEDs",
+  "manufacturerName": "Fibaro",
+  "deviceModel": "RGBW 2",
+  "locationId": "demo-home",
+  "roomId": "demo-room-2",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "Light",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "switch",
+      "version": 1,
+      "status": {
+       "switch": {
+        "value": "on",
+        "timestamp": "2026-11-03T20:23:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "switchLevel",
+      "version": 1,
+      "status": {
+       "level": {
+        "value": 100,
+        "timestamp": "2026-11-03T20:23:54.761Z",
+        "unit": "%"
+       }
+      }
+     },
+     {
+      "id": "colorControl",
+      "version": 1,
+      "status": {
+       "hue": {
+        "value": 75,
+        "timestamp": "2026-11-03T21:40:54.761Z"
+       },
+       "saturation": {
+        "value": 65,
+        "timestamp": "2026-11-03T21:40:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "powerMeter",
+      "version": 1,
+      "status": {
+       "power": {
+        "value": 9,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "W"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-bedroom-lamp",
+  "name": "IKEA Trådfri bulb",
+  "label": "Bedroom lamp",
+  "manufacturerName": "IKEA",
+  "deviceModel": "Trådfri bulb",
+  "locationId": "demo-home",
+  "roomId": "demo-room-3",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "Light",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "switch",
+      "version": 1,
+      "status": {
+       "switch": {
+        "value": "off",
+        "timestamp": "2026-11-03T11:43:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "switchLevel",
+      "version": 1,
+      "status": {
+       "level": {
+        "value": 40,
+        "timestamp": "2026-11-03T11:43:54.761Z",
+        "unit": "%"
+       }
+      }
+     },
+     {
+      "id": "colorTemperature",
+      "version": 1,
+      "status": {
+       "colorTemperature": {
+        "value": 2700,
+        "timestamp": "2026-11-03T11:43:54.761Z",
+        "unit": "K"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-sam-home",
+  "name": "Mobile presence",
+  "label": "Sam at home",
+  "manufacturerName": "Mobile",
+  "deviceModel": "presence",
+  "locationId": "demo-home",
+  "roomId": "demo-room-4",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "MobilePresence",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "presenceSensor",
+      "version": 1,
+      "status": {
+       "presence": {
+        "value": "present",
+        "timestamp": "2026-11-03T20:08:54.761Z"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-front-door-lock",
+  "name": "Yale Doorman L3",
+  "label": "Front door lock",
+  "manufacturerName": "Yale",
+  "deviceModel": "Doorman L3",
+  "locationId": "demo-home",
+  "roomId": "demo-room-5",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "SmartLock",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "lock",
+      "version": 1,
+      "status": {
+       "lock": {
+        "value": "locked",
+        "timestamp": "2026-11-03T19:43:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "battery",
+      "version": 1,
+      "status": {
+       "battery": {
+        "value": 64,
+        "timestamp": "2026-11-03T19:43:54.761Z",
+        "unit": "%"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-front-door",
+  "name": "Aqara door sensor",
+  "label": "Front door",
+  "manufacturerName": "Aqara",
+  "deviceModel": "door sensor",
+  "locationId": "demo-home",
+  "roomId": "demo-room-5",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "ContactSensor",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "contactSensor",
+      "version": 1,
+      "status": {
+       "contact": {
+        "value": "closed",
+        "timestamp": "2026-11-03T21:08:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "battery",
+      "version": 1,
+      "status": {
+       "battery": {
+        "value": 88,
+        "timestamp": "2026-11-03T21:08:54.761Z",
+        "unit": "%"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-outdoor-temperature",
+  "name": "Aqara climate sensor",
+  "label": "Outdoor temperature",
+  "manufacturerName": "Aqara",
+  "deviceModel": "climate sensor",
+  "locationId": "demo-home",
+  "roomId": "demo-room-6",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "MultiFunctionalSensor",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "temperatureMeasurement",
+      "version": 1,
+      "status": {
+       "temperature": {
+        "value": 3.4,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "C"
+       }
+      }
+     },
+     {
+      "id": "relativeHumidityMeasurement",
+      "version": 1,
+      "status": {
+       "humidity": {
+        "value": 87,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "%"
+       }
+      }
+     },
+     {
+      "id": "battery",
+      "version": 1,
+      "status": {
+       "battery": {
+        "value": 70,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "%"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-smoke-alarm",
+  "name": "Netatmo smoke alarm",
+  "label": "Smoke alarm",
+  "manufacturerName": "Netatmo",
+  "deviceModel": "smoke alarm",
+  "locationId": "demo-home",
+  "roomId": "demo-room-5",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "SmokeDetector",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "smokeDetector",
+      "version": 1,
+      "status": {
+       "smoke": {
+        "value": "clear",
+        "timestamp": "2026-11-02T12:23:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "battery",
+      "version": 1,
+      "status": {
+       "battery": {
+        "value": 92,
+        "timestamp": "2026-11-02T12:23:54.761Z",
+        "unit": "%"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-hallway-motion",
+  "name": "Philips Hue motion",
+  "label": "Hallway motion sensor",
+  "manufacturerName": "Philips",
+  "deviceModel": "Hue motion",
+  "locationId": "demo-home",
+  "roomId": "demo-room-5",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "MotionSensor",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "motionSensor",
+      "version": 1,
+      "status": {
+       "motion": {
+        "value": "inactive",
+        "timestamp": "2026-11-03T21:31:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "temperatureMeasurement",
+      "version": 1,
+      "status": {
+       "temperature": {
+        "value": 20.8,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "C"
+       }
+      }
+     },
+     {
+      "id": "illuminanceMeasurement",
+      "version": 1,
+      "status": {
+       "illuminance": {
+        "value": 34,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "lux"
+       }
+      }
+     },
+     {
+      "id": "battery",
+      "version": 1,
+      "status": {
+       "battery": {
+        "value": 71,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "%"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-bathroom-air",
+  "name": "Aqara climate sensor",
+  "label": "Bathroom air",
+  "manufacturerName": "Aqara",
+  "deviceModel": "climate sensor",
+  "locationId": "demo-home",
+  "roomId": "demo-room-7",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "MultiFunctionalSensor",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "relativeHumidityMeasurement",
+      "version": 1,
+      "status": {
+       "humidity": {
+        "value": 64,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "%"
+       }
+      }
+     },
+     {
+      "id": "temperatureMeasurement",
+      "version": 1,
+      "status": {
+       "temperature": {
+        "value": 23.4,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "C"
+       }
+      }
+     },
+     {
+      "id": "battery",
+      "version": 1,
+      "status": {
+       "battery": {
+        "value": 45,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "%"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-heat-pump",
+  "name": "Mitsubishi MSZ-LN",
+  "label": "Heat pump",
+  "manufacturerName": "Mitsubishi",
+  "deviceModel": "MSZ-LN",
+  "locationId": "demo-home",
+  "roomId": "demo-room-1",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "AirConditioner",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "switch",
+      "version": 1,
+      "status": {
+       "switch": {
+        "value": "on",
+        "timestamp": "2026-11-03T16:43:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "thermostatMode",
+      "version": 1,
+      "status": {
+       "thermostatMode": {
+        "value": "heat",
+        "timestamp": "2026-11-03T16:43:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "thermostatHeatingSetpoint",
+      "version": 1,
+      "status": {
+       "heatingSetpoint": {
+        "value": 21,
+        "timestamp": "2026-11-03T16:43:54.761Z",
+        "unit": "C"
+       }
+      }
+     },
+     {
+      "id": "temperatureMeasurement",
+      "version": 1,
+      "status": {
+       "temperature": {
+        "value": 20.6,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "C"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-power-consumption",
+  "name": "P1 energy meter",
+  "label": "Power consumption",
+  "manufacturerName": "P1",
+  "deviceModel": "energy meter",
+  "locationId": "demo-home",
+  "roomId": "demo-room-4",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "Meter",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "powerMeter",
+      "version": 1,
+      "status": {
+       "power": {
+        "value": 1840,
+        "timestamp": "2026-11-03T21:42:54.761Z",
+        "unit": "W"
+       }
+      }
+     },
+     {
+      "id": "energyMeter",
+      "version": 1,
+      "status": {
+       "energy": {
+        "value": 12.6,
+        "timestamp": "2026-11-03T21:42:54.761Z",
+        "unit": "kWh"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-washing-machine",
+  "name": "Shelly Plug S",
+  "label": "Washing machine",
+  "manufacturerName": "Shelly",
+  "deviceModel": "Plug S",
+  "locationId": "demo-home",
+  "roomId": "demo-room-8",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "SmartPlug",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "switch",
+      "version": 1,
+      "status": {
+       "switch": {
+        "value": "on",
+        "timestamp": "2026-11-03T20:55:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "powerMeter",
+      "version": 1,
+      "status": {
+       "power": {
+        "value": 412,
+        "timestamp": "2026-11-03T21:42:54.761Z",
+        "unit": "W"
+       }
+      }
+     },
+     {
+      "id": "energyMeter",
+      "version": 1,
+      "status": {
+       "energy": {
+        "value": 0.8,
+        "timestamp": "2026-11-03T21:33:54.761Z",
+        "unit": "kWh"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-dimmer",
+  "name": "IKEA Remote Control",
+  "label": "Living room dimmer",
+  "manufacturerName": "IKEA",
+  "deviceModel": "Remote Control",
+  "locationId": "demo-home",
+  "roomId": "demo-room-1",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "RemoteController",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "button",
+      "version": 1,
+      "status": {
+       "button": {
+        "value": "pushed",
+        "timestamp": "2026-11-03T21:18:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "battery",
+      "version": 1,
+      "status": {
+       "battery": {
+        "value": 16,
+        "timestamp": "2026-11-03T21:18:54.761Z",
+        "unit": "%"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "button1",
+    "label": "button1",
+    "categories": [],
+    "capabilities": [
+     {
+      "id": "button",
+      "version": 1,
+      "status": {
+       "button": {
+        "value": "pushed",
+        "timestamp": "2026-11-03T21:18:54.761Z"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "button2",
+    "label": "button2",
+    "categories": [],
+    "capabilities": [
+     {
+      "id": "button",
+      "version": 1,
+      "status": {
+       "button": {
+        "value": "held",
+        "timestamp": "2026-11-03T16:33:54.761Z"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "button3",
+    "label": "button3",
+    "categories": [],
+    "capabilities": [
+     {
+      "id": "button",
+      "version": 1,
+      "status": {
+       "button": {
+        "value": "pushed",
+        "timestamp": "2026-11-02T20:43:54.761Z"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "button4",
+    "label": "button4",
+    "categories": [],
+    "capabilities": [
+     {
+      "id": "button",
+      "version": 1,
+      "status": {
+       "button": {
+        "value": "pushed",
+        "timestamp": "2026-11-01T01:23:54.761Z"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-bedroom-blind",
+  "name": "IKEA Fyrtur",
+  "label": "Bedroom blind",
+  "manufacturerName": "IKEA",
+  "deviceModel": "Fyrtur",
+  "locationId": "demo-home",
+  "roomId": "demo-room-3",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "Blind",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "windowShade",
+      "version": 1,
+      "status": {
+       "windowShade": {
+        "value": "closed",
+        "timestamp": "2026-11-03T10:03:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "windowShadeLevel",
+      "version": 1,
+      "status": {
+       "shadeLevel": {
+        "value": 0,
+        "timestamp": "2026-11-03T10:03:54.761Z",
+        "unit": "%"
+       }
+      }
+     },
+     {
+      "id": "battery",
+      "version": 1,
+      "status": {
+       "battery": {
+        "value": 58,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "%"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-living-room-air",
+  "name": "Netatmo indoor module",
+  "label": "Living room air quality",
+  "manufacturerName": "Netatmo",
+  "deviceModel": "indoor module",
+  "locationId": "demo-home",
+  "roomId": "demo-room-1",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "AirQualityDetector",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "carbonDioxideMeasurement",
+      "version": 1,
+      "status": {
+       "carbonDioxide": {
+        "value": 1340,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "ppm"
+       }
+      }
+     },
+     {
+      "id": "temperatureMeasurement",
+      "version": 1,
+      "status": {
+       "temperature": {
+        "value": 21.9,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "C"
+       }
+      }
+     },
+     {
+      "id": "relativeHumidityMeasurement",
+      "version": 1,
+      "status": {
+       "humidity": {
+        "value": 38,
+        "timestamp": "2026-11-03T21:40:54.761Z",
+        "unit": "%"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-coffee-maker",
+  "name": "Shelly Plug S",
+  "label": "Coffee maker",
+  "manufacturerName": "Shelly",
+  "deviceModel": "Plug S",
+  "locationId": "demo-home",
+  "roomId": "demo-room-2",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "SmartPlug",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "switch",
+      "version": 1,
+      "status": {
+       "switch": {
+        "value": "off",
+        "timestamp": "2026-11-03T15:03:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "powerMeter",
+      "version": 1,
+      "status": {
+       "power": {
+        "value": 0,
+        "timestamp": "2026-11-03T15:03:54.761Z",
+        "unit": "W"
+       }
+      }
+     },
+     {
+      "id": "energyMeter",
+      "version": 1,
+      "status": {
+       "energy": {
+        "value": 0.3,
+        "timestamp": "2026-11-03T15:03:54.761Z",
+        "unit": "kWh"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-dishwasher",
+  "name": "Shelly Plug S",
+  "label": "Dishwasher",
+  "manufacturerName": "Shelly",
+  "deviceModel": "Plug S",
+  "locationId": "demo-home",
+  "roomId": "demo-room-2",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "SmartPlug",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "switch",
+      "version": 1,
+      "status": {
+       "switch": {
+        "value": "on",
+        "timestamp": "2026-11-03T20:33:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "powerMeter",
+      "version": 1,
+      "status": {
+       "power": {
+        "value": 1950,
+        "timestamp": "2026-11-03T21:42:54.761Z",
+        "unit": "W"
+       }
+      }
+     },
+     {
+      "id": "energyMeter",
+      "version": 1,
+      "status": {
+       "energy": {
+        "value": 1.1,
+        "timestamp": "2026-11-03T21:33:54.761Z",
+        "unit": "kWh"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-fridge",
+  "name": "Aqara temperature sensor",
+  "label": "Fridge",
+  "manufacturerName": "Aqara",
+  "deviceModel": "temperature sensor",
+  "locationId": "demo-home",
+  "roomId": "demo-room-2",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "OFFLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "MultiFunctionalSensor",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "temperatureMeasurement",
+      "version": 1,
+      "status": {
+       "temperature": {
+        "value": 4.2,
+        "timestamp": "2026-11-03T16:33:54.761Z",
+        "unit": "C"
+       }
+      }
+     },
+     {
+      "id": "battery",
+      "version": 1,
+      "status": {
+       "battery": {
+        "value": 9,
+        "timestamp": "2026-11-03T16:33:54.761Z",
+        "unit": "%"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-water-leak",
+  "name": "Aqara leak sensor",
+  "label": "Water leak (sink)",
+  "manufacturerName": "Aqara",
+  "deviceModel": "leak sensor",
+  "locationId": "demo-home",
+  "roomId": "demo-room-2",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "LeakSensor",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "waterSensor",
+      "version": 1,
+      "status": {
+       "water": {
+        "value": "dry",
+        "timestamp": "2026-10-31T10:23:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "battery",
+      "version": 1,
+      "status": {
+       "battery": {
+        "value": 55,
+        "timestamp": "2026-10-31T10:23:54.761Z",
+        "unit": "%"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "deviceId": "demo-living-room-tv",
+  "name": "Shelly Plug S",
+  "label": "Living room TV",
+  "manufacturerName": "Shelly",
+  "deviceModel": "Plug S",
+  "locationId": "demo-home",
+  "roomId": "demo-room-1",
+  "type": "VIRTUAL",
+  "healthState": {
+   "state": "ONLINE"
+  },
+  "components": [
+   {
+    "id": "main",
+    "label": "main",
+    "categories": [
+     {
+      "name": "Television",
+      "categoryType": "manufacturer"
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "switch",
+      "version": 1,
+      "status": {
+       "switch": {
+        "value": "on",
+        "timestamp": "2026-11-03T21:13:54.761Z"
+       }
+      }
+     },
+     {
+      "id": "powerMeter",
+      "version": 1,
+      "status": {
+       "power": {
+        "value": 86,
+        "timestamp": "2026-11-03T21:42:54.761Z",
+        "unit": "W"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+]

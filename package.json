@@ -1,0 +1,28 @@
+{
+  "name": "ctrldash",
+  "version": "0.2.0",
+  "description": "Ctrl- – a control dashboard for SmartThings homes, built for wall-mounted iPads (down to iOS 9) and phones",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/server.js",
+    "dev": "node --env-file-if-exists=.env --watch server/server.js",
+    "test": "node --test test/*.test.js",
+    "deploy": "scripts/deploy.sh",
+    "icons": "node scripts/build-icons.js",
+    "fixtures:demo": "node scripts/make-demo-fixture.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "imapflow": "^2.10.0",
+    "node-ical": "^0.27.3"
+  },
+  "devDependencies": {
+    "@material-symbols/svg-400": "^0.48.2",
+    "acorn": "^8.19.0"
+  }
+}

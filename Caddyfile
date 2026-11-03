@@ -1,0 +1,6 @@
+# HTTPS in front of Ctrl-: `docker compose --profile https up -d`.
+# DOMAIN comes from .env and must point at this machine (ports 80 and 443 reachable).
+# Caddy gets and renews the certificate by itself.
+{$DOMAIN} {
+	reverse_proxy app:6872
+}

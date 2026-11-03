@@ -1,0 +1,17 @@
+[
+ {
+  "sceneId": "demo-scene-home",
+  "sceneName": "At home",
+  "sceneIcon": "204"
+ },
+ {
+  "sceneId": "demo-scene-away",
+  "sceneName": "Away",
+  "sceneIcon": "205"
+ },
+ {
+  "sceneId": "demo-scene-night",
+  "sceneName": "Sleeping",
+  "sceneIcon": "206"
+ }
+]

@@ -1,0 +1,8 @@
+{
+ "locationId": "demo-home",
+ "name": "Demo home",
+ "latitude": 60.1699,
+ "longitude": 24.9384,
+ "timeZoneId": "Europe/Helsinki",
+ "temperatureScale": "C"
+}

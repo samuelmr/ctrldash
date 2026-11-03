@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-v="{{v}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ctrl-">
+  <meta name="theme-color" content="#edf0f4">
+  <meta name="format-detection" content="telephone=no">
+  <title>Ctrl-</title>
+  <link rel="apple-touch-icon" href="/i/ctrl-icon.png">
+  <link rel="icon" type="image/png" href="/i/favicon.png">
+  <link rel="stylesheet" href="/css/app.css?v={{v}}">
+</head>
+<body>
+  <header class="bar" id="bar"></header>
+
+  <main class="page">
+    <div class="notice" id="notice" style="display:none">
+      <svg class="ic" aria-hidden="true"><use xlink:href="#i-info"></use></svg>
+      <span>On narrow screens tiles flow automatically. Rearrange and resize on a tablet or computer – you can still add and configure tiles here.</span>
+    </div>
+    <div class="grid" id="grid" aria-label="Dashboard tiles"></div>
+    <div class="empty" id="empty" style="display:none">
+      <svg class="ic" aria-hidden="true"><use xlink:href="#i-dashboard_customize"></use></svg>
+      <h2>This dashboard is empty</h2>
+      <p>Add devices, scenes, widgets or links to your other dashboards.</p>
+      <button class="btn primary" type="button">Add tile</button>
+    </div>
+    <div id="screen" style="display:none"></div>
+  </main>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="sheet" id="sheet" aria-hidden="true" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-title"></h2>
+      <button class="icon-btn sheet-close" type="button" aria-label="Close"><svg class="ic" aria-hidden="true"><use xlink:href="#i-close"></use></svg></button>
+    </div>
+    <div class="sheet-body"></div>
+  </aside>
+  <div class="menu" id="menu" role="menu" style="display:none"></div>
+  <div class="modal-root" id="modal" style="display:none"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="kiosk-exit" id="kiosk-exit" aria-hidden="true"></div>
+
+  <script src="/js/util.js?v={{v}}"></script>
+  <script src="/js/caps.js?v={{v}}"></script>
+  <script src="/js/layout.js?v={{v}}"></script>
+  <script src="/js/tiles.js?v={{v}}"></script>
+  <script src="/js/app.js?v={{v}}"></script>
+  <script src="/js/details.js?v={{v}}"></script>
+  <script src="/js/edit.js?v={{v}}"></script>
+  <script src="/js/starter.js?v={{v}}"></script>
+  <script src="/js/screens.js?v={{v}}"></script>
+</body>
+</html>

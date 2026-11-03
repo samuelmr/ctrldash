@@ -1,0 +1,7 @@
+.git
+.claude
+data
+.env
+node_modules
+fixtures/*
+!fixtures/demo

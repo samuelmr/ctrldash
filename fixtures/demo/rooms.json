@@ -1,0 +1,42 @@
+[
+ {
+  "roomId": "demo-room-1",
+  "name": "Living room",
+  "locationId": "demo-home"
+ },
+ {
+  "roomId": "demo-room-2",
+  "name": "Kitchen",
+  "locationId": "demo-home"
+ },
+ {
+  "roomId": "demo-room-3",
+  "name": "Bedroom",
+  "locationId": "demo-home"
+ },
+ {
+  "roomId": "demo-room-4",
+  "name": "Home",
+  "locationId": "demo-home"
+ },
+ {
+  "roomId": "demo-room-5",
+  "name": "Hallway",
+  "locationId": "demo-home"
+ },
+ {
+  "roomId": "demo-room-6",
+  "name": "Outdoors",
+  "locationId": "demo-home"
+ },
+ {
+  "roomId": "demo-room-7",
+  "name": "Bathroom",
+  "locationId": "demo-home"
+ },
+ {
+  "roomId": "demo-room-8",
+  "name": "Utility room",
+  "locationId": "demo-home"
+ }
+]
