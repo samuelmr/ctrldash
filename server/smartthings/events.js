@@ -182,21 +182,24 @@ export function parseEnvelope(body) {
 export function normalizeEvent(e) {
     if (!e || typeof e !== 'object') return null
     const time = e.eventTime || null
+    // SmartThings' own id, so that a service events are forwarded to can recognise a repeat
+    const id = (e.deviceEvent || e.deviceHealthEvent || e.modeEvent || {}).eventId
+    const eventId = id ? { eventId: id } : {}
     const d = e.deviceEvent
     if (e.eventType === 'DEVICE_EVENT' && d && d.deviceId && d.capability && d.attribute) {
         const out = {
             kind: 'device', time, locationId: d.locationId, deviceId: d.deviceId, componentId: d.componentId || 'main',
-            capability: d.capability, attribute: d.attribute, value: d.value,
+            capability: d.capability, attribute: d.attribute, value: d.value, ...eventId,
         }
         if (d.unit) out.unit = d.unit
         return out
     }
     const h = e.deviceHealthEvent
     if (e.eventType === 'DEVICE_HEALTH_EVENT' && h && h.deviceId && h.status) {
-        return { kind: 'health', time, locationId: h.locationId, deviceId: h.deviceId, status: h.status }
+        return { kind: 'health', time, locationId: h.locationId, deviceId: h.deviceId, status: h.status, ...eventId }
     }
     const m = e.modeEvent
-    if (e.eventType === 'MODE_EVENT' && m && m.modeId) return { kind: 'mode', time, locationId: m.locationId, modeId: m.modeId }
+    if (e.eventType === 'MODE_EVENT' && m && m.modeId) return { kind: 'mode', time, locationId: m.locationId, modeId: m.modeId, ...eventId }
     const l = e.deviceLifecycleEvent
     if (e.eventType === 'DEVICE_LIFECYCLE_EVENT' && l) {
         return { kind: 'lifecycle', time, locationId: l.locationId, deviceId: l.deviceId || null, lifecycle: l.lifecycle || null }

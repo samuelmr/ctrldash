@@ -9,6 +9,7 @@ import { dashboardsRouter } from './dashboards.js'
 import { integrationsRouter, publicIntegration } from './integrations.js'
 import { log } from './log.js'
 import { SmartThingsApi } from './smartthings/api.js'
+import { EventForwarder } from './forward.js'
 import { FixtureApi } from './smartthings/fixtures.js'
 import { LocationHub } from './smartthings/hub.js'
 import { KeyResolver } from './smartthings/events.js'
@@ -50,6 +51,7 @@ export function createApp(config, { fetchImpl = globalThis.fetch, store: givenSt
     const hub = new LocationHub({ store, config, providers: { smartthings: api, fixture: fixtures } })
     const spotify = new Spotify({ config, store, cipher, fetchImpl })
     const keys = new KeyResolver({ baseUrl: config.smartthings.keyUrl, fetchImpl })
+    const forwarder = new EventForwarder({ config, api, fetchImpl })
 
     const app = express()
     app.disable('x-powered-by')
@@ -59,7 +61,7 @@ export function createApp(config, { fetchImpl = globalThis.fetch, store: givenSt
         next()
     })
     // SmartThings event pushes: before the JSON parser (signed raw body) and sessions.
-    app.use(smartThingsEventsRouter({ config, hub, keys, fetchImpl }))
+    app.use(smartThingsEventsRouter({ config, hub, keys, forwarder, fetchImpl }))
     app.use(express.json({ limit: '1mb' }))
     app.use(sessionMiddleware(store))
     app.use('/api', csrfGuard)
@@ -129,5 +131,5 @@ export function createApp(config, { fetchImpl = globalThis.fetch, store: givenSt
 
     startTokenKeepAlive({ store, api })
     startPushSubscriptions({ store, config, hub, api })
-    return { app, store, hub, api, fixtures }
+    return { app, store, hub, api, fixtures, forwarder }
 }

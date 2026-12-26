@@ -189,7 +189,7 @@ export function smartThingsRouter({ store, config, hub, api, fixtures }) {
 // The app's target URL: SmartThings pushes subscribed events here. Mounted before the JSON
 // body parser because the signature covers the raw body. Every request gets a 200, so
 // SmartThings doesn't retry what Ctrl- chose to ignore.
-export function smartThingsEventsRouter({ config, hub, keys, fetchImpl = globalThis.fetch }) {
+export function smartThingsEventsRouter({ config, hub, keys, forwarder, fetchImpl = globalThis.fetch }) {
     const router = express.Router()
     // The request target SmartThings signs is the target URL's path, whatever a proxy does.
     const signedPath = new URL(config.smartthings.eventsUrl).pathname
@@ -244,7 +244,8 @@ export function smartThingsEventsRouter({ config, hub, keys, fetchImpl = globalT
                 return res.json({ eventData: {} })
             }
             const applied = hub.applyEvents(conn, envelope.events)
-            log.debug('SmartThings events', { connection: conn.id, received: envelope.events.length, applied })
+            const forwarded = forwarder ? forwarder.accept(conn, envelope.events) : 0
+            log.debug('SmartThings events', { connection: conn.id, received: envelope.events.length, applied, forwarded })
             return res.json({ eventData: {} })
         }
 

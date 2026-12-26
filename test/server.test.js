@@ -12,6 +12,7 @@ import { assertPublicHost, normaliseCalendarUrl } from '../server/integrations.j
 import { fetchWeather, upcomingEvents } from '../server/widgets.js'
 import { cleanDashboard } from '../server/dashboards.js'
 import { LocationHub } from '../server/smartthings/hub.js'
+import { EventForwarder } from '../server/forward.js'
 import { TILE_CAPABILITIES } from '../server/smartthings/events.js'
 
 const DEMO = 'demo-home'
@@ -327,9 +328,9 @@ function fakeSmartThings() {
     return { fetchImpl, calls, subscriptions, signed }
 }
 
-async function startPushApp(fake) {
+async function startPushApp(fake, overrides = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ctrldash-push-'))
-    const config = loadConfig({ dataDir: dir, fixtures: [], pollIntervalMs: 10000, pushResyncMs: 60000, longPollMs: 1500 })
+    const config = loadConfig({ dataDir: dir, fixtures: [], pollIntervalMs: 10000, pushResyncMs: 60000, longPollMs: 1500, ...overrides })
     config.smartthings = { ...config.smartthings, clientId: 'cid', clientSecret: 'secret', push: true }
     const created = createApp(config, { fetchImpl: fake.fetchImpl })
     const srv = await new Promise((resolve) => { const s = created.app.listen(0, () => resolve(s)) })
@@ -339,6 +340,7 @@ async function startPushApp(fake) {
         created.store.flush()
         clearTimeout(created.store.timer)
         for (const loc of created.hub.locations.values()) clearTimeout(loc.timer)
+        created.forwarder.stop()
         fs.rmSync(dir, { recursive: true, force: true })
     }
     return { root, close, ...created }
@@ -570,6 +572,73 @@ test('push: poll interval follows the subscription state; capabilities stop at t
     const [a, b] = [hub.ensureSubscriptions(conn), hub.ensureSubscriptions(conn)]
     assert.equal(a, b)
     assert.equal(await a, true)
+})
+
+test('forward: events of the chosen locations go to FORWARD_URL with names, and again after a failure', async () => {
+    const fake = fakeSmartThings()
+    const received = []
+    const answers = [500]
+    const fetchImpl = async (url, opts = {}) => {
+        if (new URL(url).hostname !== 'correl8.example') return fake.fetchImpl(url, opts)
+        received.push({ auth: opts.headers.Authorization, body: JSON.parse(opts.body) })
+        return new Response('{}', { status: answers.shift() || 200 })
+    }
+    const forward = { url: 'https://correl8.example/receive/smartthings', token: 'invented-token', locations: [ST_LOC], retryMs: [30] }
+    const app = await startPushApp({ ...fake, fetchImpl }, { forward })
+    const until = async (check) => {
+        for (let i = 0; i < 200 && !check(); i++) await new Promise((r) => setTimeout(r, 10))
+        assert.ok(check(), 'in time')
+    }
+    try {
+        await connectFakeLocation(app, 'fred')
+        await post(app.root, fake.signed(deviceEvent('on')))
+        await until(() => received.length === 2)
+        assert.equal(received[0].auth, 'Bearer invented-token')
+        assert.deepEqual(received[1].body, received[0].body, 'the same events again after a 500')
+        assert.deepEqual(received[1].body.events, [{
+            id: 'e1', time: '2026-11-01T10:00:00Z', kind: 'device', locationId: ST_LOC, location: 'Pushy home', deviceId: ST_LAMP,
+            device: 'Hall lamp', room: 'Hall', component: 'main', capability: 'switch', attribute: 'switch', value: 'on',
+        }])
+
+        const more = {
+            messageType: 'EVENT',
+            eventData: {
+                installedApp: { installedAppId: ST_APP, locationId: ST_LOC },
+                events: [
+                    { eventTime: '2026-11-01T10:01:00Z', eventType: 'MODE_EVENT', modeEvent: { eventId: 'e2', locationId: ST_LOC, modeId: 'm-away' } },
+                    { eventTime: '2026-11-01T10:02:00Z', eventType: 'DEVICE_HEALTH_EVENT', deviceHealthEvent: { eventId: 'e3', locationId: ST_LOC, deviceId: ST_LAMP, status: 'OFFLINE' } },
+                    { eventTime: '2026-11-01T10:03:00Z', eventType: 'DEVICE_LIFECYCLE_EVENT', deviceLifecycleEvent: { locationId: ST_LOC, deviceId: ST_LAMP, lifecycle: 'UPDATE' } },
+                ],
+            },
+        }
+        const firstNames = app.forwarder.names.get(ST_LOC).value
+        await post(app.root, fake.signed(more))
+        await until(() => received.length === 3)
+        assert.deepEqual(received[2].body.events.map((e) => [e.kind, e.value]), [['mode', 'Away'], ['health', 'OFFLINE']])
+        assert.equal(received[2].body.events[0].modeId, 'm-away')
+        // The lifecycle event made the names be read again; after that they are kept.
+        const secondNames = app.forwarder.names.get(ST_LOC).value
+        assert.notEqual(secondNames, firstNames)
+        await post(app.root, fake.signed(deviceEvent('off')))
+        await until(() => received.length === 4)
+        assert.equal(app.forwarder.names.get(ST_LOC).value, secondNames)
+    } finally {
+        app.close()
+    }
+})
+
+test('forward: off without all settings, and never for other locations', () => {
+    const conn = { locations: [{ locationId: 'mine' }, { locationId: 'theirs' }] }
+    const event = (locationId) => ({ kind: 'device', time: '2026-11-01T10:00:00Z', locationId, deviceId: 'd', capability: 'switch', attribute: 'switch', value: 'on' })
+    const sent = []
+    const fetchImpl = async () => { sent.push(1); return new Response('{}') }
+    const off = new EventForwarder({ config: { forward: { url: 'https://correl8.example/', token: '', locations: ['mine'] } }, fetchImpl })
+    assert.equal(off.enabled, false)
+    assert.equal(off.accept(conn, [event('mine')]), 0)
+    const on = new EventForwarder({ config: { forward: { url: 'https://correl8.example/', token: 't', locations: ['mine', 'elsewhere'] } }, fetchImpl })
+    on.send = async () => {} // only what is queued matters here
+    assert.equal(on.accept(conn, [event('mine'), event('theirs'), event('elsewhere')]), 1, 'listed, and covered by the connection')
+    assert.deepEqual(on.queue.map((e) => e.locationId), ['mine'])
 })
 
 test('client layout: swap, push-down and flow', () => {

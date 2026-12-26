@@ -51,6 +51,12 @@ export function loadConfig(overrides = {}) {
             clientSecret: env.SPOTIFY_CLIENT_SECRET || '',
             redirectUri: `${publicUrl}/auth/spotify/callback`,
         },
+        // Pushed events of these locations are passed on to FORWARD_URL (server/forward.js).
+        forward: {
+            url: env.FORWARD_URL || '',
+            token: env.FORWARD_TOKEN || '',
+            locations: (env.FORWARD_LOCATIONS || '').split(',').map((s) => s.trim()).filter(Boolean),
+        },
         pollIntervalMs: Number(env.POLL_INTERVAL_MS) || 10000,
         // Poll interval for a location whose device events are pushed (a periodic resync).
         pushResyncMs: Number(env.PUSH_RESYNC_MS) || 60000,
