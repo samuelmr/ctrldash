@@ -296,6 +296,7 @@ function fakeSmartThings() {
             return u.pathname === KEY_ID ? new Response(publicKey.export({ type: 'spki', format: 'pem' })) : new Response('', { status: 404 })
         }
         if (u.hostname === 'confirm.smartthings.com') return json({})
+        if (fake.refuse) return fake.refuse()
         if (u.pathname === '/oauth/token') return json({ access_token: 'at', refresh_token: 'rt', expires_in: 86400, installed_app_id: ST_APP })
         const p = u.pathname.replace(/^\/v1/, '')
         if (p === `/installedapps/${ST_APP}`) return json({ installedAppId: ST_APP, locationId: ST_LOC })
@@ -325,7 +326,9 @@ function fakeSmartThings() {
             },
         }
     }
-    return { fetchImpl, calls, subscriptions, signed }
+    // refuse: when set, answers every SmartThings request instead (e.g. with a 402).
+    const fake = { fetchImpl, calls, subscriptions, signed, refuse: null }
+    return fake
 }
 
 async function startPushApp(fake, overrides = {}) {
@@ -574,6 +577,144 @@ test('push: poll interval follows the subscription state; capabilities stop at t
     assert.equal(await a, true)
 })
 
+test('backoff: over the quota, state requests cause one SmartThings call per window and carry the error', async (t) => {
+    const fake = fakeSmartThings()
+    const app = await startPushApp(fake, { longPollMs: 300 })
+    try {
+        const api = await connectFakeLocation(app, 'quentin')
+        t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+        const minutes = (n) => t.mock.timers.tick(n * 60e3)
+        let retryAfter = null
+        // Plain text, as from a gateway: the status must still be understood.
+        fake.refuse = () => new Response('This account has exceeded its API quota', { status: 402, headers: retryAfter ? { 'Retry-After': retryAfter } : {} })
+        fake.calls.length = 0
+        const state = async (query = 'since=0') => (await api('GET', `/api/locations/${ST_LOC}/state?${query}`))
+        const many = async () => {
+            const answers = [...await Promise.all(Array.from({ length: 10 }, () => state()))]
+            for (let i = 0; i < 10; i++) answers.push(await state())
+            for (const a of answers) {
+                assert.equal(a.status, 200)
+                assert.equal(a.data.error, 'SmartThings is not responding.')
+            }
+            return answers[0].data
+        }
+        const { epoch, version } = await many()
+        assert.equal(fake.calls.length, 1, 'one call for all the requests')
+        assert.match(fake.calls[0].url, /\/devices\?/)
+
+        // The long-poll waits although there is an error.
+        const t0 = performance.now()
+        assert.ok((await state(`since=${version}&epoch=${epoch}&wait=1`)).data.error)
+        assert.ok(performance.now() - t0 >= 280, 'waited')
+
+        // A command doesn't poll either.
+        const command = await api('POST', `/api/locations/${ST_LOC}/devices/${ST_LAMP}/commands`, { commands: [{ capability: 'switch', command: 'on' }] })
+        assert.equal(command.status, 502)
+        assert.equal(command.data.error, 'SmartThings is not responding.')
+
+        minutes(14)
+        await many()
+        assert.equal(fake.calls.length, 1, 'at least 15 minutes')
+        minutes(2)
+        retryAfter = '3600'
+        await many()
+        assert.equal(fake.calls.length, 2)
+        minutes(59)
+        await many()
+        assert.equal(fake.calls.length, 2, 'Retry-After is honoured when it is longer')
+
+        // It works again.
+        minutes(2)
+        fake.refuse = null
+        const s = (await state()).data
+        assert.equal(s.error, null)
+        assert.equal(s.devices[0].room, 'Hall', 'room names are there from the first poll')
+        assert.equal(s.location.name, 'Pushy home')
+
+        // Connecting the location again ends the backoff.
+        const loc = app.hub.get(ST_LOC)
+        fake.refuse = () => new Response('{}', { status: 429 })
+        await app.hub.poll(loc)
+        assert.equal(app.hub.backoffLeft(loc), 15 * 60e3)
+        fake.refuse = null
+        app.hub.connected(ST_LOC)
+        await app.hub.poll(loc)
+        assert.equal(loc.error, null)
+    } finally {
+        app.close()
+    }
+})
+
+test('backoff: scheduled polls slow down, events and re-reads respect it, a success resets it', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1e12 })
+    const conn = (id, refreshedAt) => ({ id, provider: 'smartthings', status: 'ok', refreshedAt, locations: [{ locationId: 'L' }] })
+    const connections = [conn('c1', 1)]
+    const calls = []
+    const failing = {} // connection id -> status
+    const answer = (what, value) => async (c) => {
+        calls.push({ what, conn: c.id, at: (Date.now() - 1e12) / 1000 })
+        if (failing[c.id]) throw Object.assign(new Error('no'), { status: failing[c.id] })
+        return value()
+    }
+    const smartthings = {
+        devices: answer('devices', () => [{ deviceId: 'd', label: 'Lamp', components: [{ id: 'main', capabilities: [{ id: 'switch', status: { switch: { value: 'off' } } }] }] }]),
+        location: answer('location', () => ({ locationId: 'L', name: 'Home' })),
+        rooms: answer('rooms', () => []), scenes: answer('scenes', () => []), modes: answer('modes', () => []),
+        deviceStatus: answer('status', () => ({ components: {} })), deviceHealth: answer('health', () => ({ state: 'ONLINE' })),
+    }
+    const hub = new LocationHub({
+        store: { allUsers: () => [{ connections }], save() {} },
+        config: { pollIntervalMs: 10000, pushResyncMs: 60000, idleAfterMs: 120000 }, providers: { smartthings },
+    })
+    const loc = hub.get('L')
+    const polls = () => calls.filter((c) => c.what === 'devices').map((c) => c.at)
+    // A client keeps watching while the seconds go by.
+    const seconds = async (n) => {
+        for (let i = 0; i < n; i++) {
+            hub.watch(loc)
+            t.mock.timers.tick(1000)
+            await new Promise((resolve) => setImmediate(resolve))
+        }
+    }
+    await hub.poll(loc)
+    assert.equal(loc.error, null)
+
+    calls.length = 0
+    failing.c1 = 500
+    await seconds(1000)
+    assert.deepEqual(polls(), [10, 20, 40, 80, 160, 320, 620, 920], '10 s, doubling, at most 5 min')
+    assert.equal(calls.length, 8, 'and nothing else is called')
+
+    // Within the window: a lifecycle event, an unknown mode and the re-read after a command.
+    hub.applyEvents(connections[0], [{ kind: 'lifecycle', locationId: 'L' }, { kind: 'mode', locationId: 'L', modeId: 'new' }])
+    await hub.refreshDevice(loc, connections[0], 'd')
+    assert.equal(calls.length, 8)
+
+    // A success wakes the waiting clients, although no device changed, and resets the backoff.
+    let woken = 0
+    loc.waiters.add(() => { woken += 1 })
+    delete failing.c1
+    await seconds(220)
+    assert.equal(polls()[8], 1220)
+    assert.equal(woken, 1)
+    assert.equal(loc.error, null)
+    assert.equal(loc.failures, 0)
+    calls.length = 0
+    failing.c1 = 500
+    await seconds(30)
+    assert.deepEqual(polls(), [1230, 1240], 'starts from 10 s again')
+
+    // Another user's working connection: the blocked one isn't tried again on every poll.
+    failing.c1 = 402
+    connections.push(conn('c2', 0))
+    calls.length = 0
+    await seconds(60)
+    const tried = calls.filter((c) => c.what === 'devices').map((c) => c.conn)
+    assert.deepEqual(tried.slice(0, 4), ['c1', 'c2', 'c2', 'c2'])
+    assert.equal(tried.filter((c) => c === 'c1').length, 1)
+    clearTimeout(loc.timer)
+})
+
 test('forward: events of the chosen locations go to FORWARD_URL with names, and again after a failure', async () => {
     const fake = fakeSmartThings()
     const received = []
@@ -657,4 +798,32 @@ test('client layout: swap, push-down and flow', () => {
     assert.equal(str(flowed, (r) => `${r.id}${r.x}${r.y}${r.w}`), 'w003 s011')
     assert.equal(sandbox.CD.u.num(21.55, 1), '21,6')
     assert.equal(sandbox.CD.u.num(21691.5, 0), '21 692')
+})
+
+test('client live updates: an answer with an error slows the loop down', async () => {
+    const sandbox = { navigator: { language: 'fi' }, document: { documentElement: { getAttribute: () => '' } } }
+    sandbox.window = sandbox
+    const delays = []
+    let tick
+    sandbox.setTimeout = (fn, ms) => { delays.push(ms); tick = fn }
+    vm.createContext(sandbox)
+    for (const f of ['util.js', 'layout.js', 'app.js']) vm.runInContext(fs.readFileSync(new URL(`../public/js/${f}`, import.meta.url), 'utf8'), sandbox)
+    const CD = sandbox.CD
+    let error = 'SmartThings is not responding.'
+    CD.u.api = async () => ({ epoch: 'e', version: 0, full: true, error, devices: [] })
+    CD.app.onLocationUpdate = () => {}
+    CD.live.start('L')
+    const answered = () => new Promise((resolve) => setImmediate(resolve))
+    await answered()
+    for (let i = 0; i < 16; i++) { tick(); await answered() }
+    assert.deepEqual(delays.slice(0, 3), [2000, 4000, 6000])
+    assert.equal(delays.at(-1), 30000, 'at most 30 s')
+    error = null
+    tick()
+    await answered()
+    assert.equal(delays.at(-1), 30, 'back to normal')
+    error = 'again'
+    tick()
+    await answered()
+    assert.equal(delays.at(-1), 2000)
 })

@@ -86,7 +86,7 @@ export function smartThingsRouter({ store, config, hub, api, fixtures }) {
             user.connections = (user.connections || []).filter((c) => !replaced.includes(c))
             user.connections.push(conn)
             store.save()
-            for (const id of ids) hub.get(id).lastMeta = 0
+            for (const id of ids) hub.connected(id)
             log.info('SmartThings location connected', { userId: user.id, locations: ids })
             back({ connected: conn.locations.map((l) => l.name).join(', ') })
             // In the background: throttled subscribing can take minutes (the location polls
@@ -141,7 +141,7 @@ export function smartThingsRouter({ store, config, hub, api, fixtures }) {
         hub.watch(loc)
         try {
             if (!loc.lastPoll) await hub.poll(loc)
-            if (req.query.wait && epoch === loc.epoch && loc.version <= since && !loc.error) {
+            if (req.query.wait && epoch === loc.epoch && loc.version <= since) {
                 await hub.wait(loc, since, config.longPollMs, res)
             }
             if (res.writableEnded || res.destroyed) return

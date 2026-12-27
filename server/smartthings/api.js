@@ -3,6 +3,14 @@
 // refreshes are serialised per connection.
 import { log } from '../log.js'
 
+// Retry-After in seconds (SmartThings may send seconds or a date), or null.
+function retryAfterSeconds(response) {
+    const value = response.headers?.get?.('retry-after')
+    if (!value) return null
+    const seconds = Number(value)
+    return (Number.isNaN(seconds) ? Math.ceil((Date.parse(value) - Date.now()) / 1000) : seconds) || null
+}
+
 export class SmartThingsApi {
     constructor({ config, store, cipher, fetchImpl = globalThis.fetch }) {
         this.cfg = config.smartthings
@@ -46,6 +54,7 @@ export class SmartThingsApi {
         if (!response.ok || !body.access_token) {
             const error = new Error(`SmartThings token request failed (${response.status}): ${body.error_description || body.error || 'no token'}`)
             error.status = response.status
+            error.retryAfter = retryAfterSeconds(response)
             throw error
         }
         return body
@@ -104,11 +113,15 @@ export class SmartThingsApi {
             return this.request(conn, method, path, body, true)
         }
         const text = await response.text()
-        const data = text ? JSON.parse(text) : {}
+        let data = {}
+        try {
+            if (text) data = JSON.parse(text)
+        } catch (error) {
+            if (response.ok) throw error // an error answer may be plain text; its status matters
+        }
         if (!response.ok) {
-            const message = data?.error?.message || data?.message || response.statusText
-            const retryAfter = Number(response.headers?.get?.('retry-after')) || null
-            throw Object.assign(new Error(`SmartThings ${method} ${path} failed (${response.status}): ${message}`), { status: response.status, retryAfter })
+            const message = data?.error?.message || data?.message || response.statusText || text.slice(0, 200)
+            throw Object.assign(new Error(`SmartThings ${method} ${path} failed (${response.status}): ${message}`), { status: response.status, retryAfter: retryAfterSeconds(response) })
         }
         return data
     }

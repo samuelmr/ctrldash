@@ -9,6 +9,8 @@
 //   through the same applyOne path as polling, so the long-poll contract is unchanged. While a
 //   location has a subscribed connection, polling slows to a resync every PUSH_RESYNC_MS and a
 //   command gets one re-read. Events live in memory only (never on disk or in the info log).
+// * After a failed poll the location is left alone for a while (backoffMs), whoever asks: nothing
+//   but a user's own command, scene or mode change calls SmartThings for it until then.
 import crypto from 'node:crypto'
 import { log } from '../log.js'
 import { capabilityRequest, SUBSCRIPTION_VERSION, subscriptionRequests, TILE_CAPABILITIES } from './events.js'
@@ -26,6 +28,21 @@ const MAX_SUBSCRIPTIONS = 40
 // Consecutive 429 answers tolerated for one subscription before giving up (with the backoff,
 // about five minutes).
 const SUBSCRIBE_RETRIES = 8
+// Wait after a failed poll: doubles with each failure in a row, up to the maximum.
+const BACKOFF_FIRST_MS = 10e3
+const BACKOFF_MAX_MS = 5 * 60e3
+// Over the quota (402, the account is blocked) or throttled (429): at least this long, or what
+// Retry-After says, within reason.
+const QUOTA_BACKOFF_MS = 15 * 60e3
+const QUOTA_BACKOFF_MAX_MS = 24 * 3600e3
+const NOT_RESPONDING = 'SmartThings is not responding.'
+
+const quotaError = (error) => error.status === 402 || error.status === 429
+
+function backoffMs(failures, error) {
+    if (quotaError(error)) return Math.min(QUOTA_BACKOFF_MAX_MS, Math.max(QUOTA_BACKOFF_MS, (error.retryAfter || 0) * 1000))
+    return Math.min(BACKOFF_MAX_MS, BACKOFF_FIRST_MS * 2 ** (failures - 1))
+}
 
 export class LocationHub {
     constructor({ store, config, providers }) {
@@ -102,6 +119,10 @@ export class LocationHub {
                 polling: null,
                 waiters: new Set(),
                 error: null,
+                failures: 0, // failed polls in a row
+                failedAt: 0, // time of the last one
+                retryAt: 0, // no polls before this
+                lastConn: null, // id of the connection that last worked
             }
             this.locations.set(locationId, loc)
         }
@@ -127,14 +148,26 @@ export class LocationHub {
         return this.pushActive(loc) ? this.config.pushResyncMs : this.config.pollIntervalMs
     }
 
+    // Milliseconds until SmartThings may be polled again after a failure (0: now).
+    backoffLeft(loc) {
+        return Math.max(0, loc.retryAt - Date.now())
+    }
+
+    // The location was connected (again): forget earlier failures and read everything anew.
+    connected(locationId) {
+        const loc = this.get(locationId)
+        Object.assign(loc, { lastMeta: 0, failures: 0, failedAt: 0, retryAt: 0 })
+        if (loc.timer) this.schedule(loc, this.interval(loc))
+    }
+
     schedule(loc, delay) {
         clearTimeout(loc.timer)
         loc.timer = setTimeout(async () => {
             loc.timer = null
             if (Date.now() - loc.lastWatched > this.config.idleAfterMs) return
-            await this.poll(loc)
-            this.schedule(loc, this.interval(loc))
-        }, delay)
+            if (!this.backoffLeft(loc)) await this.poll(loc)
+            this.schedule(loc, this.backoffLeft(loc) || this.interval(loc))
+        }, Math.max(delay, this.backoffLeft(loc)))
         loc.timer.unref?.()
     }
 
@@ -148,8 +181,11 @@ export class LocationHub {
         loc.waiters.clear()
     }
 
+    // Reads the location from SmartThings, unless a recent failure says to wait (loc.error then
+    // still tells what is wrong).
     poll(loc) {
         if (loc.polling) return loc.polling
+        if (this.backoffLeft(loc)) return Promise.resolve()
         loc.polling = this.pollNow(loc).finally(() => {
             loc.polling = null
         })
@@ -162,12 +198,19 @@ export class LocationHub {
             loc.error = 'reconnect'
             return
         }
+        // The connection that last worked goes first, so that one whose account is blocked isn't
+        // tried on every poll when another user's connection works.
+        conns.sort((a, b) => (b.id === loc.lastConn) - (a.id === loc.lastConn))
+        const hadError = loc.error
         let lastError = null
         for (const conn of conns) {
             const api = this.provider(conn)
             try {
                 const now = Date.now()
                 let metaChanged = false
+                // First, so that when SmartThings refuses, this is the only call.
+                const rawDevices = await api.devices(conn, loc.id)
+                let changed = this.applyDevices(loc, rawDevices)
                 if (now - loc.lastMeta > META_EVERY_MS) {
                     const [info, rooms, scenes, modes] = await Promise.allSettled([
                         api.location(conn, loc.id), api.rooms(conn, loc.id), api.scenes(conn, loc.id), api.modes(conn, loc.id),
@@ -197,22 +240,32 @@ export class LocationHub {
                     }
                     loc.lastMode = now
                 }
-                const rawDevices = await api.devices(conn, loc.id)
-                const changed = this.applyDevices(loc, rawDevices)
-                if (metaChanged) loc.metaVersion = changed ? loc.version : this.bump(loc)
-                loc.error = null
+                if (metaChanged) {
+                    // Room names are part of the devices' data.
+                    changed = this.applyDevices(loc, [...loc.raw.values()]) || changed
+                    // A version of its own: a client may already have the devices' version.
+                    loc.metaVersion = this.bump(loc)
+                }
+                if (loc.failures) log.info('Polling a location works again', { location: loc.id, failures: loc.failures })
+                Object.assign(loc, { error: null, failures: 0, failedAt: 0, retryAt: 0, lastConn: conn.id })
                 loc.lastPoll = Date.now()
-                if (changed || metaChanged) this.notify(loc)
+                if (changed || metaChanged || hadError) this.notify(loc)
                 if (this.pushActive(loc)) log.info('Location resynced', { location: loc.id, changed: changed || metaChanged })
                 else log.debug('Location polled', { location: loc.id, changed: changed || metaChanged })
                 return
             } catch (error) {
-                lastError = error
+                // Being over the quota asks for the longest wait, whatever the other connections say.
+                if (!lastError || quotaError(error) || !quotaError(lastError)) lastError = error
                 log.warn('Polling a location failed', { location: loc.id, connection: conn.id, error: error.message })
             }
         }
-        loc.error = lastError?.code === 'reconnect' ? 'reconnect' : 'SmartThings is not responding.'
-        this.notify(loc)
+        loc.failures += 1
+        loc.failedAt = Date.now()
+        const wait = backoffMs(loc.failures, lastError)
+        loc.retryAt = loc.failedAt + wait
+        log.warn('Leaving SmartThings alone for a while', { location: loc.id, failures: loc.failures, seconds: Math.round(wait / 1000) })
+        loc.error = lastError.code === 'reconnect' ? 'reconnect' : NOT_RESPONDING
+        if (loc.error !== hadError) this.notify(loc)
     }
 
     applyDevices(loc, rawDevices) {
@@ -247,7 +300,7 @@ export class LocationHub {
 
     async refreshDevice(loc, conn, deviceId) {
         const raw = loc.raw.get(deviceId)
-        if (!raw) return
+        if (!raw || this.backoffLeft(loc)) return
         const api = this.provider(conn)
         try {
             const [status, health] = await Promise.all([api.deviceStatus(conn, deviceId), api.deviceHealth(conn, deviceId).catch(() => null)])
@@ -427,9 +480,10 @@ export class LocationHub {
         return out
     }
 
-    // Resolves on the next change, after `ms`, or when the client goes away (res 'close').
+    // Resolves on the next change, after `ms`, or when the client goes away (res 'close'). Also
+    // waits while the location has an error, so clients don't ask again and again.
     wait(loc, since, ms, res) {
-        if (loc.version > since || loc.error) return Promise.resolve()
+        if (loc.version > since) return Promise.resolve()
         return new Promise((resolve) => {
             const done = () => {
                 clearTimeout(timer)
@@ -447,6 +501,7 @@ export class LocationHub {
         if (!conn) throw Object.assign(new Error('No access to this location.'), { status: 403 })
         const loc = this.get(locationId)
         if (!loc.lastPoll) await this.poll(loc)
+        if (!loc.lastPoll) throw new Error(NOT_RESPONDING)
         if (!loc.devices.has(deviceId)) throw Object.assign(new Error('Unknown device.'), { status: 404 })
         await this.provider(conn).command(conn, deviceId, commands)
         for (const delay of this.pushActive(loc) ? REFRESH_AFTER_COMMAND_PUSH_MS : REFRESH_AFTER_COMMAND_MS) {
