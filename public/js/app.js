@@ -96,11 +96,12 @@
         var url = '/api/locations/' + encodeURIComponent(locId) + '/state?' +
           U.query({ since: L0.version, epoch: L0.epoch, wait: L0.loaded && L0.epoch ? 1 : undefined });
         U.api('GET', url, undefined, { timeout: 45000, onXhr: function (x) { loop.xhr = x; } }).then(function (data) {
-          loop.failures = 0;
           if (loop.stopped) return;
           var changed = CD.live.apply(L0, data);
           app.onLocationUpdate(locId, changed, data.full || data.location !== undefined);
-          setTimeout(tick, 30);
+          // The answer can carry an error (SmartThings doesn't respond): slow down as for a failed request.
+          loop.failures = data.error ? loop.failures + 1 : 0;
+          setTimeout(tick, data.error ? Math.min(30000, 2000 * loop.failures) : 30);
         }, function (err) {
           if (loop.stopped || err.aborted) return;
           if (err.status === 404) {
